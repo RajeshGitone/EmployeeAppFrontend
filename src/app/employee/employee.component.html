@@ -1,0 +1,38 @@
+<div class="header">
+  <h2>Employee Management</h2>
+  <span class="role-badge">{{ role }}</span>
+  <button class="logout" (click)="logout()">Logout</button>
+</div>
+
+<!-- Create/Update form — Admin only -->
+<div class="form" *ngIf="isAdmin() || isEditMode">
+  <input [(ngModel)]="employee.name" placeholder="Name" />
+  <input [(ngModel)]="employee.department" placeholder="Department" />
+  <input [(ngModel)]="employee.salary" type="number" placeholder="Salary" />
+  <input [(ngModel)]="employee.joiningDate" type="date" />
+  <button (click)="save()">{{ isEditMode ? 'Update' : 'Add' }}</button>
+  <button *ngIf="isEditMode" (click)="resetForm()">Cancel</button>
+</div>
+
+<!-- Table -->
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>Name</th><th>Department</th><th>Salary</th><th>Joining Date</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let emp of employees">
+      <td>{{ emp.id }}</td>
+      <td>{{ emp.name }}</td>
+      <td>{{ emp.department }}</td>
+      <td>{{ emp.salary }}</td>
+      <td>{{ emp.joiningDate | date }}</td>
+      <td>
+        <button *ngIf="canEdit(emp)" (click)="edit(emp)">Edit</button>
+        <button *ngIf="isAdmin()" (click)="delete(emp.id)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
