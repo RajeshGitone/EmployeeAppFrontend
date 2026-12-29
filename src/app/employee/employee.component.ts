@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EmployeeService } from '../services/employee.service';
 import { AuthService } from '../services/auth.service';
 import { Employee } from '../models/employee';
@@ -9,11 +9,13 @@ import { Employee } from '../models/employee';
 @Component({
   selector: 'app-employee',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.css']
 })
 export class EmployeeComponent implements OnInit {
+  @ViewChild('employeeFormCard') private employeeFormCard?: ElementRef<HTMLElement>;
+
   employees: Employee[] = [];
   employee: Employee = this.emptyEmployee();
   isEditMode = false;
@@ -22,7 +24,8 @@ export class EmployeeComponent implements OnInit {
   constructor(
     private employeeService: EmployeeService,
     private auth: AuthService,
-    private router: Router
+    private router: Router,
+    private changeDetector: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -58,6 +61,13 @@ export class EmployeeComponent implements OnInit {
   edit(emp: Employee): void {
     this.employee = { ...emp };
     this.isEditMode = true;
+    this.changeDetector.detectChanges();
+
+    const formCard = this.employeeFormCard?.nativeElement;
+    if (formCard) {
+      formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      formCard.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+    }
   }
 
 canEdit(emp: Employee): boolean {

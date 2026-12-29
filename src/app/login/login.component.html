@@ -1,7 +1,128 @@
-<div class="login-container">
-  <h2>Login</h2>
-  <input [(ngModel)]="username" placeholder="Username" />
-  <input [(ngModel)]="password" type="password" placeholder="Password" />
-  <button (click)="onLogin()">Login</button>
-  <p class="error" *ngIf="error">{{ error }}</p>
-</div>
+<main class="login-page">
+  <section class="welcome-panel" aria-label="Employee Portal">
+    <a class="brand" routerLink="/login" aria-label="Employee Portal home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 19V9.5L12 4l8 5.5V19h-5v-5h-6v5H4Z" />
+          <path d="M9 9h6" />
+        </svg>
+      </span>
+      <span>Employee Portal</span>
+    </a>
+
+    <div class="welcome-copy">
+      <p class="eyebrow">A better way to work together</p>
+      <h1>Everything you need, all in one place.</h1>
+      <p class="welcome-description">
+        Manage your team, stay connected, and make every workday a little simpler.
+      </p>
+    </div>
+
+    <div class="team-illustration" aria-hidden="true">
+      <div class="illustration-orbit orbit-one"></div>
+      <div class="illustration-orbit orbit-two"></div>
+      <div class="team-card">
+        <div class="team-card-header">
+          <span class="team-card-title">Your workspace</span>
+          <span class="online-indicator"></span>
+        </div>
+        <div class="team-card-body">
+          <div class="avatar avatar-one">J</div>
+          <div class="avatar avatar-two">M</div>
+          <div class="avatar avatar-three">A</div>
+          <div class="team-summary">
+            <strong>Great to have you</strong>
+            <span>Your team is one click away</span>
+          </div>
+        </div>
+        <div class="team-card-footer">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <div class="floating-check">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="m6 12.5 4 4L18.5 8" />
+        </svg>
+      </div>
+    </div>
+
+    <p class="welcome-footer">A simpler workspace for your whole team.</p>
+  </section>
+
+  <section class="form-panel">
+    <div class="login-card">
+      <ng-container *ngIf="!loginSuccess; else successMessage">
+        <div class="card-heading">
+          <span class="welcome-back">WELCOME BACK</span>
+          <h2>Sign in to your account</h2>
+          <p>Enter your details to access your workspace.</p>
+        </div>
+
+        <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+          <div class="form-field">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              [(ngModel)]="username"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+              [disabled]="isSubmitting"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              [(ngModel)]="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+              [disabled]="isSubmitting"
+            />
+          </div>
+
+          <p class="error-message" *ngIf="error" role="alert">{{ error }}</p>
+
+          <button class="submit-button" type="submit" [disabled]="loginForm.invalid || isSubmitting">
+            <span>{{ isSubmitting ? 'Signing in…' : 'Sign in' }}</span>
+            <svg *ngIf="!isSubmitting" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+            <span class="loading-spinner" *ngIf="isSubmitting" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <p class="secure-note">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="4" y="8" width="12" height="9" rx="2" />
+            <path d="M7 8V5.5a3 3 0 0 1 6 0V8" />
+          </svg>
+          Your account is protected and secure
+        </p>
+      </ng-container>
+
+      <ng-template #successMessage>
+        <div class="success-state" role="status" aria-live="polite">
+          <div class="success-icon">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="m13 24 7.5 7.5L35 17" />
+            </svg>
+          </div>
+          <span class="welcome-back">LOGIN SUCCESSFUL</span>
+          <h2>You’re all set!</h2>
+          <p>Taking you to your employee workspace…</p>
+          <span class="success-progress" aria-hidden="true"></span>
+        </div>
+      </ng-template>
+    </div>
+    <p class="form-footer">© 2026 Employee Portal</p>
+  </section>
+</main>

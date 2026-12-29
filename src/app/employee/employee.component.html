@@ -1,38 +1,127 @@
-<div class="header">
-  <h2>Employee Management</h2>
-  <span class="role-badge">{{ role }}</span>
-  <button class="logout" (click)="logout()">Logout</button>
-</div>
+<div class="employee-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/employees" aria-label="Employee Portal">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 19V9.5L12 4l8 5.5V19h-5v-5h-6v5H4Z" />
+          <path d="M9 9h6" />
+        </svg>
+      </span>
+      <span>Employee Portal</span>
+    </a>
+    <div class="account-actions">
+      <span class="role-badge">{{ role || 'Employee' }}</span>
+      <button class="logout-button" type="button" (click)="logout()">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M8 4H4v12h4m3-3 3-3-3-3m3 3H7" />
+        </svg>
+        <span>Log out</span>
+      </button>
+    </div>
+  </header>
 
-<!-- Create/Update form — Admin only -->
-<div class="form" *ngIf="isAdmin() || isEditMode">
-  <input [(ngModel)]="employee.name" placeholder="Name" />
-  <input [(ngModel)]="employee.department" placeholder="Department" />
-  <input [(ngModel)]="employee.salary" type="number" placeholder="Salary" />
-  <input [(ngModel)]="employee.joiningDate" type="date" />
-  <button (click)="save()">{{ isEditMode ? 'Update' : 'Add' }}</button>
-  <button *ngIf="isEditMode" (click)="resetForm()">Cancel</button>
-</div>
+  <main class="page-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">TEAM WORKSPACE</p>
+        <h1>Employee management</h1>
+        <p class="page-description">View and manage your team information in one place.</p>
+      </div>
+      <div class="team-count" aria-live="polite">
+        <span class="count-indicator" aria-hidden="true"></span>
+        {{ employees.length }} {{ employees.length === 1 ? 'team member' : 'team members' }}
+      </div>
+    </div>
 
-<!-- Table -->
-<table>
-  <thead>
-    <tr>
-      <th>ID</th><th>Name</th><th>Department</th><th>Salary</th><th>Joining Date</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let emp of employees">
-      <td>{{ emp.id }}</td>
-      <td>{{ emp.name }}</td>
-      <td>{{ emp.department }}</td>
-      <td>{{ emp.salary }}</td>
-      <td>{{ emp.joiningDate | date }}</td>
-      <td>
-        <button *ngIf="canEdit(emp)" (click)="edit(emp)">Edit</button>
-        <button *ngIf="isAdmin()" (click)="delete(emp.id)">Delete</button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+    <section
+      #employeeFormCard
+      class="form-card"
+      [class.is-editing]="isEditMode"
+      *ngIf="isAdmin() || isEditMode"
+    >
+      <div class="section-heading">
+        <div>
+          <h2>{{ isEditMode ? 'Update employee' : 'Add an employee' }}</h2>
+          <p>{{ isEditMode ? 'Edit the employee details below.' : 'Enter the details for a new team member.' }}</p>
+        </div>
+        <span class="form-step">{{ isEditMode ? 'EDIT' : 'NEW' }}</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="employee-name">Full name</label>
+          <input id="employee-name" [(ngModel)]="employee.name" placeholder="e.g. Alex Morgan" />
+        </div>
+        <div class="form-field">
+          <label for="employee-department">Department</label>
+          <input id="employee-department" [(ngModel)]="employee.department" placeholder="e.g. Operations" />
+        </div>
+        <div class="form-field">
+          <label for="employee-salary">Salary</label>
+          <input id="employee-salary" [(ngModel)]="employee.salary" type="number" placeholder="Enter salary" />
+        </div>
+        <div class="form-field">
+          <label for="employee-joining-date">Joining date</label>
+          <input id="employee-joining-date" [(ngModel)]="employee.joiningDate" type="date" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="primary-button" type="button" (click)="save()">
+          {{ isEditMode ? 'Save changes' : 'Add employee' }}
+        </button>
+        <button class="secondary-button" *ngIf="isEditMode" type="button" (click)="resetForm()">Cancel</button>
+      </div>
+    </section>
+
+    <section class="directory-card" aria-labelledby="directory-title">
+      <div class="directory-heading">
+        <div>
+          <h2 id="directory-title">Team directory</h2>
+          <p>Employee records and key details</p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">Employee records with department, salary, joining date, and available actions</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Employee</th>
+              <th scope="col">Department</th>
+              <th scope="col">Salary</th>
+              <th scope="col">Joining date</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let emp of employees">
+              <td class="id-cell">#{{ emp.id }}</td>
+              <td class="name-cell">{{ emp.name }}</td>
+              <td><span class="department-tag">{{ emp.department }}</span></td>
+              <td class="salary-cell">{{ emp.salary }}</td>
+              <td class="date-cell">{{ emp.joiningDate | date }}</td>
+              <td class="actions-cell">
+                <button class="row-action edit-action" *ngIf="canEdit(emp)" type="button" (click)="edit(emp)">Edit</button>
+                <button class="row-action delete-action" *ngIf="isAdmin()" type="button" (click)="delete(emp.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="employees.length === 0">
+              <td class="empty-state" colspan="6">
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6-5h4m-2-2v4" />
+                  </svg>
+                </span>
+                <strong>No employees to display</strong>
+                <span>Employee records will appear here once they’re available.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="page-footer">Employee Portal <span aria-hidden="true">·</span> Team workspace</p>
+  </main>
+</div>
