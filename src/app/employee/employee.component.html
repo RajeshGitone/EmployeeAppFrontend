@@ -1,4 +1,16 @@
 <div class="employee-page">
+  <div class="success-toast" *ngIf="successMessage" role="status" aria-live="polite">
+    <span class="success-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="m6 12.5 4 4L18.5 8" />
+      </svg>
+    </span>
+    <span class="success-copy">
+      <strong>Success!</strong>
+      <span>{{ successMessage }}</span>
+    </span>
+  </div>
+
   <header class="topbar">
     <a class="brand" routerLink="/employees" aria-label="Employee Portal">
       <span class="brand-mark" aria-hidden="true">
@@ -47,31 +59,79 @@
         <span class="form-step">{{ isEditMode ? 'EDIT' : 'NEW' }}</span>
       </div>
 
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="employee-name">Full name</label>
-          <input id="employee-name" [(ngModel)]="employee.name" placeholder="e.g. Alex Morgan" />
+      <form #employeeForm="ngForm" (ngSubmit)="save()">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="employee-name">Full name</label>
+            <input
+              id="employee-name"
+              name="name"
+              [(ngModel)]="employee.name"
+              #fullName="ngModel"
+              required
+              pattern="^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*$"
+              placeholder="e.g. Alex Morgan"
+              [attr.aria-invalid]="fullName.invalid && (fullName.touched || employeeForm.submitted)"
+            />
+            <small class="field-error" role="alert" *ngIf="fullName.invalid && (fullName.touched || employeeForm.submitted)">
+              {{ fullName.hasError('required') ? 'Full name is required.' : 'Use letters only; numbers are not allowed.' }}
+            </small>
+          </div>
+          <div class="form-field">
+            <label for="employee-department">Department</label>
+            <input
+              id="employee-department"
+              name="department"
+              [(ngModel)]="employee.department"
+              #department="ngModel"
+              required
+              placeholder="e.g. Operations"
+              [attr.aria-invalid]="department.invalid && (department.touched || employeeForm.submitted)"
+            />
+            <small class="field-error" role="alert" *ngIf="department.invalid && (department.touched || employeeForm.submitted)">
+              Department is required.
+            </small>
+          </div>
+          <div class="form-field">
+            <label for="employee-salary">Salary</label>
+            <input
+              id="employee-salary"
+              name="salary"
+              [(ngModel)]="salaryInput"
+              #salary="ngModel"
+              type="number"
+              required
+              placeholder="Enter salary"
+              [attr.aria-invalid]="salary.invalid && (salary.touched || employeeForm.submitted)"
+            />
+            <small class="field-error" role="alert" *ngIf="salary.invalid && (salary.touched || employeeForm.submitted)">
+              Salary is required.
+            </small>
+          </div>
+          <div class="form-field">
+            <label for="employee-joining-date">Joining date</label>
+            <input
+              id="employee-joining-date"
+              name="joiningDate"
+              [(ngModel)]="employee.joiningDate"
+              #joiningDate="ngModel"
+              type="date"
+              required
+              [attr.aria-invalid]="joiningDate.invalid && (joiningDate.touched || employeeForm.submitted)"
+            />
+            <small class="field-error" role="alert" *ngIf="joiningDate.invalid && (joiningDate.touched || employeeForm.submitted)">
+              Joining date is required.
+            </small>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="employee-department">Department</label>
-          <input id="employee-department" [(ngModel)]="employee.department" placeholder="e.g. Operations" />
-        </div>
-        <div class="form-field">
-          <label for="employee-salary">Salary</label>
-          <input id="employee-salary" [(ngModel)]="employee.salary" type="number" placeholder="Enter salary" />
-        </div>
-        <div class="form-field">
-          <label for="employee-joining-date">Joining date</label>
-          <input id="employee-joining-date" [(ngModel)]="employee.joiningDate" type="date" />
-        </div>
-      </div>
 
-      <div class="form-actions">
-        <button class="primary-button" type="button" (click)="save()">
-          {{ isEditMode ? 'Save changes' : 'Add employee' }}
-        </button>
-        <button class="secondary-button" *ngIf="isEditMode" type="button" (click)="resetForm()">Cancel</button>
-      </div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">
+            {{ isEditMode ? 'Save changes' : 'Add employee' }}
+          </button>
+          <button class="secondary-button" *ngIf="isEditMode" type="button" (click)="resetForm()">Cancel</button>
+        </div>
+      </form>
     </section>
 
     <section class="directory-card" aria-labelledby="directory-title">

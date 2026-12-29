@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { EmployeeService } from '../services/employee.service';
 import { AuthService } from '../services/auth.service';
@@ -13,15 +13,19 @@ import { Employee } from '../models/employee';
   templateUrl: './employee.component.html',
   styleUrls: ['./employee.component.css']
 })
-export class EmployeeComponent implements OnInit {
+export class EmployeeComponent implements OnDestroy, OnInit {
   @ViewChild('employeeFormCard') private employeeFormCard?: ElementRef<HTMLElement>;
+  @ViewChild('employeeForm') private employeeForm?: NgForm;
 
   employees: Employee[] = [];
   searchInput = '';
   appliedSearchTerm = '';
   employee: Employee = this.emptyEmployee();
+  salaryInput: number | null = null;
   isEditMode = false;
+  successMessage = '';
 	role: string | null = null;						 
+  private successTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(
     private employeeService: EmployeeService,
@@ -33,6 +37,12 @@ export class EmployeeComponent implements OnInit {
   ngOnInit(): void {
 	this.role = this.auth.getRole();								
     this.loadEmployees();
+  }
+
+  ngOnDestroy(): void {
+    if (this.successTimeout) {
+      clearTimeout(this.successTimeout);
+    }
   }
 
   emptyEmployee(): Employee {
@@ -67,14 +77,29 @@ export class EmployeeComponent implements OnInit {
   }
 
   save(): void {
+    if (!this.employeeForm || this.employeeForm.invalid || this.salaryInput === null) {
+      this.employeeForm?.control.markAllAsTouched();
+      return;
+    }
+
+    this.employee.salary = this.salaryInput;
+
     if (this.isEditMode) {
       this.employeeService.update(this.employee.id, this.employee).subscribe({
-        next: () => { this.loadEmployees(); this.resetForm(); },
+        next: () => {
+          this.loadEmployees();
+          this.resetForm();
+          this.showSuccess('Employee updated successfully');
+        },
         error: err => console.error(err)
       });
     } else {
       this.employeeService.create(this.employee).subscribe({
-        next: () => { this.loadEmployees(); this.resetForm(); },
+        next: () => {
+          this.loadEmployees();
+          this.resetForm();
+          this.showSuccess('Employee added successfully');
+        },
         error: err => console.error(err)
       });
     }
@@ -82,6 +107,7 @@ export class EmployeeComponent implements OnInit {
 
   edit(emp: Employee): void {
     this.employee = { ...emp };
+    this.salaryInput = emp.salary;
     this.isEditMode = true;
     this.changeDetector.detectChanges();
 
@@ -102,15 +128,33 @@ canEdit(emp: Employee): boolean {
   delete(id: number): void {
     if (confirm('Delete this employee?')) {
       this.employeeService.delete(id).subscribe({
-        next: () => this.loadEmployees(),
+        next: () => {
+          this.loadEmployees();
+          this.showSuccess('Employee deleted successfully');
+        },
         error: err => console.error(err)
       });
     }
   }
 
+  private showSuccess(message: string): void {
+    this.successMessage = message;
+    if (this.successTimeout) {
+      clearTimeout(this.successTimeout);
+    }
+    this.successTimeout = setTimeout(() => this.successMessage = '', 3200);
+  }
+
   resetForm(): void {
     this.employee = this.emptyEmployee();
+    this.salaryInput = null;
     this.isEditMode = false;
+    this.employeeForm?.resetForm({
+      name: this.employee.name,
+      department: this.employee.department,
+      salary: this.salaryInput,
+      joiningDate: this.employee.joiningDate
+    });
   }
 
   isAdmin(): boolean {

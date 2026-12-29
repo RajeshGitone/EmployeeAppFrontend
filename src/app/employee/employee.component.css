@@ -12,6 +12,70 @@
   background: linear-gradient(135deg, #f5f8fc 0%, #eef7f6 100%);
 }
 
+.success-toast {
+  position: fixed;
+  z-index: 5;
+  top: 22px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 44px);
+  padding: 14px 18px 14px 14px;
+  border: 1px solid #ccebe0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(24, 74, 61, 0.16);
+  animation: toast-enter 280ms ease-out both;
+}
+
+.success-icon {
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e5f7ef;
+}
+
+.success-icon svg {
+  width: 20px;
+  stroke: #16876c;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.success-icon path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: draw-check 350ms 180ms ease-out forwards;
+}
+
+.success-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #546476;
+  font-size: 12px;
+}
+
+.success-copy strong {
+  color: #18765f;
+  font-size: 13px;
+}
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes draw-check {
+  to { stroke-dashoffset: 0; }
+}
+
 .employee-page::before {
   position: absolute;
   z-index: -1;
@@ -98,7 +162,7 @@
   font: inherit;
   font-size: 12px;
   font-weight: 600;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
 .logout-button:hover {
@@ -268,6 +332,14 @@
   color: #a2adbb;
 }
 
+.field-error {
+  color: #b54752;
+}
+
+.form-field input[aria-invalid="true"] {
+  border-color: #d77982;
+}
+
 .form-field input:focus {
   border-color: #239d9a;
   box-shadow: 0 0 0 3px rgba(35, 157, 154, 0.11);
@@ -287,7 +359,16 @@
   font: inherit;
   font-size: 12px;
   font-weight: 650;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.primary-button:active,
+.secondary-button:active,
+.search-button:active,
+.clear-search:active,
+.row-action:active,
+.logout-button:active {
+  transform: scale(0.97);
 }
 
 .primary-button {
@@ -391,7 +472,7 @@
   font: inherit;
   font-size: 10px;
   font-weight: 650;
-  transition: background 150ms ease;
+  transition: background 150ms ease, transform 120ms ease;
 }
 
 .search-button:hover {
@@ -414,6 +495,7 @@
   font: inherit;
   font-size: 11px;
   font-weight: 600;
+  transition: transform 120ms ease;
 }
 
 .clear-search:hover {
@@ -507,6 +589,7 @@ tbody tr:hover:not(:has(.empty-state)) {
   font: inherit;
   font-size: 10px;
   font-weight: 650;
+  transition: transform 120ms ease;
 }
 
 .edit-action:hover {
@@ -682,5 +765,7 @@ tbody tr:hover:not(:has(.empty-state)) {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

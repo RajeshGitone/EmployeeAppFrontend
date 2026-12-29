@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
 import { EmployeeService } from '../services/employee.service';
 import { EmployeeComponent } from './employee.component';
 
-describe('EmployeeComponent search', () => {
+describe('EmployeeComponent', () => {
   let employeeService: jasmine.SpyObj<EmployeeService>;
   let auth: jasmine.SpyObj<AuthService>;
   let router: jasmine.SpyObj<Router>;
@@ -68,5 +68,73 @@ describe('EmployeeComponent search', () => {
 
     component.clearSearch();
     expect(component.filteredEmployees).toEqual(employees);
+  });
+
+  it('shows success feedback after an employee is added', () => {
+    const fixture = TestBed.createComponent(EmployeeComponent);
+    const component = fixture.componentInstance;
+    const addedEmployee: Employee = {
+      id: 1,
+      name: 'Alex Morgan',
+      department: 'Operations',
+      salary: 72000,
+      joiningDate: '2025-01-15',
+      userId: 1
+    };
+    employeeService.create.and.returnValue(of(addedEmployee));
+
+    fixture.detectChanges();
+    component.employee = { ...addedEmployee, id: 0 };
+    component.salaryInput = addedEmployee.salary;
+    fixture.detectChanges();
+    component.save();
+    fixture.detectChanges();
+
+    expect(component.successMessage).toBe('Employee added successfully');
+    expect(fixture.nativeElement.textContent).toContain('Employee added successfully');
+    expect(component.employee.name).toBe('');
+
+    fixture.destroy();
+  });
+
+  it('requires all fields before creating an employee', () => {
+    const fixture = TestBed.createComponent(EmployeeComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.save();
+    fixture.detectChanges();
+
+    expect(employeeService.create).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Full name is required.');
+    expect(fixture.nativeElement.textContent).toContain('Department is required.');
+    expect(fixture.nativeElement.textContent).toContain('Salary is required.');
+    expect(fixture.nativeElement.textContent).toContain('Joining date is required.');
+
+    fixture.destroy();
+  });
+
+  it('rejects numbers in the employee full name', () => {
+    const fixture = TestBed.createComponent(EmployeeComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.employee = {
+      id: 0,
+      name: 'Alex123',
+      department: 'Operations',
+      salary: 72000,
+      joiningDate: '2025-01-15',
+      userId: 0
+    };
+    component.salaryInput = 72000;
+    fixture.detectChanges();
+    component.save();
+    fixture.detectChanges();
+
+    expect(employeeService.create).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Use letters only; numbers are not allowed.');
+
+    fixture.destroy();
   });
 });
