@@ -79,6 +79,34 @@
         <div>
           <h2 id="directory-title">Team directory</h2>
           <p>Employee records and key details</p>
+          <p class="search-results" *ngIf="appliedSearchTerm" aria-live="polite">
+            {{ filteredEmployees.length }} {{ filteredEmployees.length === 1 ? 'result' : 'results' }}
+            for “{{ appliedSearchTerm }}”
+          </p>
+        </div>
+        <div class="search-tools">
+          <form class="search-form" role="search" (ngSubmit)="searchEmployees()">
+            <label class="visually-hidden" for="employee-search">Search employees</label>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="8.8" cy="8.8" r="5.8" />
+              <path d="m13 13 4 4" />
+            </svg>
+            <input
+              id="employee-search"
+              name="search"
+              [(ngModel)]="searchInput"
+              placeholder="Search employees..."
+            />
+            <button class="search-button" type="submit">Search</button>
+          </form>
+          <button
+            class="clear-search"
+            *ngIf="searchInput || appliedSearchTerm"
+            type="button"
+            (click)="clearSearch()"
+          >
+            Clear
+          </button>
         </div>
       </div>
 
@@ -96,7 +124,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let emp of employees">
+            <tr *ngFor="let emp of filteredEmployees">
               <td class="id-cell">#{{ emp.id }}</td>
               <td class="name-cell">{{ emp.name }}</td>
               <td><span class="department-tag">{{ emp.department }}</span></td>
@@ -107,15 +135,17 @@
                 <button class="row-action delete-action" *ngIf="isAdmin()" type="button" (click)="delete(emp.id)">Delete</button>
               </td>
             </tr>
-            <tr *ngIf="employees.length === 0">
+            <tr *ngIf="filteredEmployees.length === 0">
               <td class="empty-state" colspan="6">
                 <span class="empty-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
                     <path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm6-5h4m-2-2v4" />
                   </svg>
                 </span>
-                <strong>No employees to display</strong>
-                <span>Employee records will appear here once they’re available.</span>
+                <strong>{{ appliedSearchTerm ? 'No matching employees' : 'No employees to display' }}</strong>
+                <span>
+                  {{ appliedSearchTerm ? 'Try another name, department, ID, salary, or date.' : 'Employee records will appear here once they’re available.' }}
+                </span>
               </td>
             </tr>
           </tbody>
