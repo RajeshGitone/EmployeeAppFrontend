@@ -17,6 +17,8 @@ export class EmployeeComponent implements OnInit {
   @ViewChild('employeeFormCard') private employeeFormCard?: ElementRef<HTMLElement>;
 
   employees: Employee[] = [];
+  searchInput = '';
+  appliedSearchTerm = '';
   employee: Employee = this.emptyEmployee();
   isEditMode = false;
 	role: string | null = null;						 
@@ -42,6 +44,26 @@ export class EmployeeComponent implements OnInit {
       next: data => this.employees = data,
       error: err => console.error(err)
     });
+  }
+
+  get filteredEmployees(): Employee[] {
+    if (!this.appliedSearchTerm) {
+      return this.employees;
+    }
+
+    return this.employees.filter(employee =>
+      [employee.id, employee.name, employee.department, employee.salary, employee.joiningDate]
+        .some(value => String(value ?? '').toLowerCase().includes(this.appliedSearchTerm))
+    );
+  }
+
+  searchEmployees(): void {
+    this.appliedSearchTerm = this.searchInput.trim().toLowerCase();
+  }
+
+  clearSearch(): void {
+    this.searchInput = '';
+    this.appliedSearchTerm = '';
   }
 
   save(): void {
